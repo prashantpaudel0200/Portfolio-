@@ -1,105 +1,435 @@
-window.addEventListener("load", () => {
-    tsParticles.load("particles-js", {
-        particles: {
-            number: { value: 70 },
-            color: { value: "#64ffda" },
-            size: { value: 2 },
-            move: { enable: true, speed: 1 },
-            links: {
-                enable: true,
-                distance: 150,
-                color: "#64ffda"
-            },
-            opacity: { value: 0.5 }
+(() => {
+  const reducedMotionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const hoverPointerQuery = window.matchMedia('(hover: hover) and (pointer: fine)');
+
+  function initSkyCanvas() {
+    const canvas = document.getElementById('sky-canvas');
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+
+    let width = 0;
+    let height = 0;
+    let dpr = 1;
+    let stars = [];
+    let shootingStar = null;
+    let rafId = null;
+    let lastShoot = performance.now();
+
+    function createStars() {
+      const density = Math.min(180, Math.max(70, Math.floor((width * height) / 11500)));
+      stars = Array.from({ length: density }, () => ({
+        x: Math.random() * width,
+        y: Math.random() * height * 0.85,
+        r: Math.random() * 1.55 + 0.35,
+        baseAlpha: Math.random() * 0.65 + 0.25,
+        twinkleSpeed: Math.random() * 0.018 + 0.006,
+        phase: Math.random() * Math.PI * 2,
+        driftX: (Math.random() - 0.5) * 0.06,
+        driftY: (Math.random() - 0.5) * 0.03,
+      }));
+    }
+
+    function resize() {
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      width = window.innerWidth;
+      height = window.innerHeight;
+      canvas.width = Math.floor(width * dpr);
+      canvas.height = Math.floor(height * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      createStars();
+      drawFrame(performance.now(), false);
+    }
+
+    function drawFrame(now, animate) {
+      ctx.clearRect(0, 0, width, height);
+      const isLight = document.documentElement.dataset.theme === 'light';
+
+      for (const s of stars) {
+        if (animate) {
+          s.phase += s.twinkleSpeed;
+          s.x += s.driftX;
+          s.y += s.driftY;
+          if (s.x < 0) s.x = width;
+          if (s.x > width) s.x = 0;
+          if (s.y < 0) s.y = height * 0.85;
+          if (s.y > height * 0.85) s.y = 0;
         }
+
+        const alpha = animate
+          ? s.baseAlpha * (0.6 + 0.4 * Math.sin(s.phase))
+          : s.baseAlpha;
+
+        ctx.beginPath();
+        ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+        ctx.fillStyle = isLight
+          ? `rgba(255, 255, 255, ${alpha * 0.55})`
+          : `rgba(219, 234, 254, ${alpha})`;
+        ctx.fill();
+      }
+
+      if (!animate || isLight) return;
+
+      if (!shootingStar && now - lastShoot > 6500 && Math.random() < 0.025) {
+        shootingStar = {
+          x: Math.random() * width * 0.7 + width * 0.15,
+          y: Math.random() * height * 0.3 + 24,
+          vx: 7.5,
+          vy: 3.1,
+          life: 0,
+          maxLife: 34,
+        };
+        lastShoot = now;
+      }
+
+      if (shootingStar) {
+        const progress = shootingStar.life / shootingStar.maxLife;
+        const opacity = Math.sin(progress * Math.PI);
+        const tailX = shootingStar.x - shootingStar.vx * 8;
+        const tailY = shootingStar.y - shootingStar.vy * 8;
+
+        const grad = ctx.createLinearGradient(shootingStar.x, shootingStar.y, tailX, tailY);
+        grad.addColorStop(0, `rgba(186, 230, 253, ${opacity})`);
+        grad.addColorStop(1, 'rgba(186, 230, 253, 0)');
+
+        ctx.strokeStyle = grad;
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.moveTo(shootingStar.x, shootingStar.y);
+        ctx.lineTo(tailX, tailY);
+        ctx.stroke();
+
+        shootingStar.x += shootingStar.vx;
+        shootingStar.y += shootingStar.vy;
+        shootingStar.life += 1;
+        if (shootingStar.life >= shootingStar.maxLife) {
+          shootingStar = null;
+        }
+      }
+    }
+
+    function loop(now) {
+      if (reducedMotionQuery.matches || document.hidden) {
+        rafId = null;
+        return;
+      }
+      drawFrame(now, true);
+      rafId = requestAnimationFrame(loop);
+    }
+
+    function syncAnimation() {
+      if (rafId) {
+        cancelAnimationFrame(rafId);
+        rafId = null;
+      }
+      if (reducedMotionQuery.matches) {
+        drawFrame(performance.now(), false);
+      } else if (!document.hidden) {
+        rafId = requestAnimationFrame(loop);
+      }
+    }
+
+    window.addEventListener('resize', resize, { passive: true });
+    document.addEventListener('visibilitychange', syncAnimation);
+    reducedMotionQuery.addEventListener('change', syncAnimation);
+
+    resize();
+    syncAnimation();
+  }
+
+  function initThemeToggle() {
+    const toggle = document.getElementById('theme-toggle');
+    const meta = document.querySelector('meta[name="color-scheme"]');
+    const label = document.querySelector('[data-theme-label]');
+    if (!toggle || !meta) return;
+
+    function applyTheme(theme, persist) {
+      const normalized = theme === 'light' ? 'light' : 'dark';
+      document.documentElement.dataset.theme = normalized;
+      meta.content = normalized;
+      toggle.setAttribute('aria-pressed', String(normalized === 'light'));
+      toggle.setAttribute(
+        'aria-label',
+        normalized === 'light' ? 'Switch to night sky theme' : 'Switch to day sky theme'
+      );
+      if (label) label.textContent = normalized === 'light' ? 'Day' : 'Night';
+      if (persist) {
+        try {
+          localStorage.setItem('sky-theme', normalized);
+        } catch (_) {}
+      }
+    }
+
+    applyTheme(document.documentElement.dataset.theme || 'dark', false);
+
+    toggle.addEventListener('click', () => {
+      const next = document.documentElement.dataset.theme === 'light' ? 'dark' : 'light';
+      applyTheme(next, true);
     });
-});
 
-const glow = document.querySelector(".cursor-glow");
-
-if (glow) {
-    document.addEventListener("mousemove", (e) => {
-        glow.style.left = e.clientX - 175 + "px";
-        glow.style.top = e.clientY - 175 + "px";
+    window.addEventListener('storage', (event) => {
+      if (event.key === 'sky-theme' && (event.newValue === 'light' || event.newValue === 'dark')) {
+        applyTheme(event.newValue, false);
+      }
     });
-}
+  }
 
+  function initSoundToggle() {
+    const toggle = document.getElementById('sound-toggle');
+    const label = document.querySelector('[data-sound-label]');
+    if (!toggle) return;
 
-const buttons = document.querySelectorAll(".magnetic");
+    let audioCtx = null;
+    let masterGain = null;
+    let isPlaying = false;
 
-buttons.forEach(button => {
+    function startPad() {
+      const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+      if (!AudioContextClass) return false;
 
-    button.addEventListener("mousemove", (e) => {
+      if (!audioCtx) {
+        audioCtx = new AudioContextClass();
+        masterGain = audioCtx.createGain();
+        masterGain.gain.setValueAtTime(0.0001, audioCtx.currentTime);
 
-        const rect = button.getBoundingClientRect();
+        const filter = audioCtx.createBiquadFilter();
+        filter.type = 'lowpass';
+        filter.frequency.setValueAtTime(420, audioCtx.currentTime);
 
-        const x =
-            e.clientX -
-            rect.left -
-            rect.width / 2;
+        // Soft D-minor 9th ambient pad frequencies for a calm night-sky tone
+        const freqs = [146.83, 220.0, 261.63, 329.63];
+        freqs.forEach((freq, idx) => {
+          const osc = audioCtx.createOscillator();
+          const oscGain = audioCtx.createGain();
+          osc.type = idx % 2 === 0 ? 'sine' : 'triangle';
+          osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+          oscGain.gain.setValueAtTime(0.14 / freqs.length, audioCtx.currentTime);
+          osc.connect(oscGain);
+          oscGain.connect(filter);
+          osc.start();
+        });
 
-        const y =
-            e.clientY -
-            rect.top -
-            rect.height / 2;
+        filter.connect(masterGain);
+        masterGain.connect(audioCtx.destination);
+      }
 
-        button.style.transform =
-            `translate(${x * 0.2}px, ${y * 0.2}px)`;
+      if (audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
 
+      masterGain.gain.cancelScheduledValues(audioCtx.currentTime);
+      masterGain.gain.setTargetAtTime(0.09, audioCtx.currentTime, 0.35);
+      return true;
+    }
+
+    function stopPad() {
+      if (!audioCtx || !masterGain) return;
+      masterGain.gain.cancelScheduledValues(audioCtx.currentTime);
+      masterGain.gain.setTargetAtTime(0.0001, audioCtx.currentTime, 0.25);
+    }
+
+    toggle.addEventListener('click', () => {
+      if (!isPlaying) {
+        const started = startPad();
+        if (!started) return;
+        isPlaying = true;
+      } else {
+        stopPad();
+        isPlaying = false;
+      }
+
+      toggle.setAttribute('aria-pressed', String(isPlaying));
+      toggle.setAttribute(
+        'aria-label',
+        isPlaying ? 'Mute ambient sky sound' : 'Play ambient sky sound'
+      );
+      if (label) label.textContent = isPlaying ? 'Sound On' : 'Sound Off';
     });
+  }
 
-    button.addEventListener("mouseleave", () => {
-        button.style.transform = "translate(0,0)";
-    });
+  function initNavigation() {
+    const menuBtn = document.querySelector('.nav-menu-btn');
+    const popover = document.getElementById('mobile-nav-popover');
+    const desktopLinks = Array.from(document.querySelectorAll('.nav-pill-list a'));
+    const mobileLinks = Array.from(document.querySelectorAll('.mobile-nav-list a'));
+    const allNavLinks = [...desktopLinks, ...mobileLinks];
+    const sections = Array.from(document.querySelectorAll('main section[id]'));
 
-});
+    if (menuBtn && popover) {
+      const hasPopover = Object.hasOwn(HTMLElement.prototype, 'popover');
+      if (hasPopover) {
+        popover.addEventListener('toggle', (event) => {
+          menuBtn.setAttribute('aria-expanded', String(event.newState === 'open'));
+        });
+      } else {
+        popover.removeAttribute('popover');
+        popover.hidden = true;
+        menuBtn.addEventListener('click', () => {
+          const open = popover.hidden;
+          popover.hidden = !open;
+          popover.classList.toggle(':popover-open', open);
+          menuBtn.setAttribute('aria-expanded', String(open));
+        });
+      }
 
-window.addEventListener("load", () => {
+      mobileLinks.forEach((link) => {
+        link.addEventListener('click', () => {
+          if (hasPopover && popover.matches(':popover-open')) {
+            popover.hidePopover();
+          } else if (!hasPopover) {
+            popover.hidden = true;
+            popover.classList.remove(':popover-open');
+            menuBtn.setAttribute('aria-expanded', 'false');
+          }
+        });
+      });
+    }
 
-    gsap.from("nav", {
-        y: -100,
-        opacity: 0,
-        duration: 1
-    });
+    function setActiveSection(id) {
+      allNavLinks.forEach((link) => {
+        const isCurrent = link.getAttribute('href') === `#${id}`;
+        link.classList.toggle('target-current', isCurrent);
+        link.setAttribute('aria-current', isCurrent ? 'true' : 'false');
+      });
+    }
 
-    gsap.from("#home h1", {
-        opacity: 0,
-        y: 80,
-        duration: 1.2
-    });
+    if (CSS.supports('scroll-target-group: auto')) {
+      const syncNative = () => {
+        const active = document.querySelector('.nav-pill-list a:target-current');
+        if (active) {
+          const id = active.getAttribute('href')?.slice(1);
+          if (id) setActiveSection(id);
+        }
+      };
+      syncNative();
+      document.addEventListener('scrollend', syncNative);
+    } else if (sections.length) {
+      const spyObserver = new IntersectionObserver(
+        (entries) => {
+          for (const entry of entries) {
+            if (entry.isIntersecting) {
+              setActiveSection(entry.target.id);
+            }
+          }
+        },
+        { rootMargin: '-40% 0px -50% 0px', threshold: 0 }
+      );
+      sections.forEach((section) => spyObserver.observe(section));
+    }
 
-    gsap.from("#home h2", {
-        opacity: 0,
-        y: 80,
-        duration: 1.4
-    });
+    if (sections.length) setActiveSection(sections[0].id);
+  }
 
-    gsap.from("#home p", {
-        opacity: 0,
-        y: 80,
-        duration: 1.6
-    });
+  function initParallaxAndReveals() {
+    const aura = document.querySelector('.cursor-aura');
+    const parallaxNodes = Array.from(document.querySelectorAll('[data-parallax]'));
+    const farLayer = document.querySelector('.layer-far');
+    const midLayer = document.querySelector('.layer-mid');
+    const revealTargets = Array.from(
+      document.querySelectorAll('.glass-card, .glass-stat')
+    );
 
-    gsap.from("#home img", {
-        opacity: 0,
-        scale: 0.5,
-        duration: 1.5
-    });
+    if (!reducedMotionQuery.matches && hoverPointerQuery.matches) {
+      let pointerRaf = null;
+      let targetX = window.innerWidth / 2;
+      let targetY = window.innerHeight / 3;
 
-});
+      window.addEventListener(
+        'pointermove',
+        (event) => {
+          targetX = event.clientX;
+          targetY = event.clientY;
+          if (pointerRaf) return;
+          pointerRaf = requestAnimationFrame(() => {
+            pointerRaf = null;
+            if (reducedMotionQuery.matches) return;
+            if (aura) {
+              aura.style.setProperty('--mx', `${targetX}px`);
+              aura.style.setProperty('--my', `${targetY}px`);
+            }
+            const nx = targetX / window.innerWidth - 0.5;
+            const ny = targetY / window.innerHeight - 0.5;
+            parallaxNodes.forEach((node) => {
+              const factor = Number(node.dataset.parallax || 0);
+              const tx = (nx * factor * 90).toFixed(1);
+              const ty = (ny * factor * 60).toFixed(1);
+              node.style.transform = node.classList.contains('hero-watermark')
+                ? `translate(calc(-50% + ${tx}px), ${ty}px)`
+                : `translate3d(${tx}px, ${ty}px, 0)`;
+            });
+          });
+        },
+        { passive: true }
+      );
+    }
 
-const tiltCards = document.querySelectorAll(".tilt-card");
+    if (!reducedMotionQuery.matches) {
+      let scrollRaf = null;
+      const updateLayers = () => {
+        scrollRaf = null;
+        if (reducedMotionQuery.matches) return;
+        const y = window.scrollY;
+        if (farLayer && !CSS.supports('(animation-timeline: view()) and (animation-range: entry)')) {
+          farLayer.style.transform = `translate3d(0, ${Math.min(28, y * 0.03)}px, 0)`;
+        }
+        if (midLayer) {
+          midLayer.style.transform = `translate3d(0, ${Math.min(18, y * 0.018)}px, 0)`;
+        }
+      };
 
-if (tiltCards.length > 0) {
-    VanillaTilt.init(tiltCards, {
-        max: 15,
-        speed: 400,
-        glare: true,
-        "max-glare": 0.3
-    });
-}
+      window.addEventListener(
+        'scroll',
+        () => {
+          if (!scrollRaf) scrollRaf = requestAnimationFrame(updateLayers);
+        },
+        { passive: true }
+      );
+    }
 
-AOS.init({
-    duration: 1200,
-    once: true
-});
+    if (!reducedMotionQuery.matches && 'IntersectionObserver' in window) {
+      revealTargets.forEach((el) => el.classList.add('reveal-target'));
+      const revealObserver = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => {
+            if (entry.isIntersecting) {
+              entry.target.classList.add('is-visible');
+              revealObserver.unobserve(entry.target);
+            }
+          });
+        },
+        { threshold: 0.12, rootMargin: '0px 0px -30px 0px' }
+      );
+      revealTargets.forEach((el) => revealObserver.observe(el));
+    }
+  }
+
+  function initUtilities() {
+    const yearEl = document.getElementById('current-year');
+    if (yearEl) {
+      yearEl.textContent = String(new Date().getFullYear());
+    }
+
+    const copyBtn = document.getElementById('copy-site-btn');
+    const feedback = document.getElementById('copy-feedback');
+    if (copyBtn && feedback) {
+      copyBtn.addEventListener('click', async () => {
+        const url = 'https://prashantpaudel.info.np/';
+        try {
+          await navigator.clipboard.writeText(url);
+          feedback.textContent = 'Copied https://prashantpaudel.info.np/ to clipboard.';
+        } catch (_) {
+          feedback.textContent = 'Portfolio URL: https://prashantpaudel.info.np/';
+        }
+      });
+    }
+  }
+
+  document.addEventListener('DOMContentLoaded', () => {
+    initThemeToggle();
+    initSoundToggle();
+    initSkyCanvas();
+    initNavigation();
+    initParallaxAndReveals();
+    initUtilities();
+  });
+})();
