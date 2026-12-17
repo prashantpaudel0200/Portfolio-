@@ -1,0 +1,54 @@
+[
+  {
+    "slug": "stayora",
+    "title": "Stayora",
+    "kind": "Full-stack web project",
+    "status": "In progress",
+    "statusClass": "progress",
+    "description": "An Airbnb-style stay booking project I’m building while practicing web development.",
+    "image": "/assets/p1.webp",
+    "imageAlt": "Stayora project preview",
+    "links": [
+      {
+        "label": "GitHub Profile",
+        "url": "https://github.com/prashantpaudel0200"
+      }
+    ]
+  },
+  {
+    "slug": "spotify-clone",
+    "title": "Spotify Clone",
+    "kind": "Frontend project",
+    "status": "Built",
+    "statusClass": "built",
+    "description": "A music streaming interface clone built as a practical web development project.",
+    "image": "/assets/p2.webp",
+    "imageAlt": "Spotify Clone project preview",
+    "links": [
+      {
+        "label": "GitHub Profile",
+        "url": "https://github.com/prashantpaudel0200"
+      }
+    ]
+  },
+  {
+    "slug": "portfolio-website",
+    "title": "Portfolio Website",
+    "kind": "Personal website",
+    "status": "In progress",
+    "statusClass": "progress",
+    "description": "This site introduces my learning journey, skills, and projects.",
+    "image": "/assets/p3.webp",
+    "imageAlt": "Portfolio website preview",
+    "links": [
+      {
+        "label": "Live Site",
+        "url": "https://prashantpaudel.info.np/"
+      },
+      {
+        "label": "GitHub",
+        "url": "https://github.com/prashantpaudel0200"
+      }
+    ]
+  }
+]

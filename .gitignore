@@ -8,3 +8,7 @@ Thumbs.db
 
 # Logs
 *.log
+
+# Node dependencies and locally stored contact messages
+node_modules/
+data/contact-submissions.jsonl

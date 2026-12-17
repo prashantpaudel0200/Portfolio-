@@ -159,8 +159,8 @@
   </header>
 
   <main id="main">
-    <!-- Hero Section -->
-    <section class="hero" id="home" tabindex="-1" aria-labelledby="hero-title">
+    <!-- First Screen: Centered Avatar & Oversized PRASHANT Backdrop -->
+    <section class="hero" id="home" tabindex="-1" aria-label="Prashant Paudel hero showcase">
       <div class="hero-watermark" data-parallax="0.18" aria-hidden="true">PRASHANT</div>
 
       <div class="hero-stage">
@@ -184,7 +184,20 @@
             </picture>
           </figure>
         </div>
+      </div>
 
+      <a class="scroll-cue" href="#intro">
+        <span>Scroll to explore</span>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <line x1="12" y1="5" x2="12" y2="19"></line>
+          <polyline points="19 12 12 19 5 12"></polyline>
+        </svg>
+      </a>
+    </section>
+
+    <!-- Intro Section (Revealed on Scroll) -->
+    <section class="section-block intro-section" id="intro" tabindex="-1" aria-labelledby="hero-title">
+      <div class="glass-card intro-panel">
         <div class="hero-copy">
           <h1 id="hero-title">
             Hi, I’m <span>Prashant Paudel.</span>
@@ -333,6 +346,7 @@
         <p class="eyebrow">Selected work</p>
         <h2 id="projects-title">Featured Projects</h2>
         <p class="section-intro">Projects that help me put web development concepts into practice. Explore the builds and follow my code on GitHub.</p>
+        <a class="btn btn-glass btn-sm section-projects-link" href="/projects">Browse all projects <span aria-hidden="true">↗</span></a>
       </div>
 
       <div class="projects-grid">
@@ -460,22 +474,51 @@
           <p class="contact-location">Kathmandu, Nepal · B.Sc. CSIT @ St. Xavier’s College</p>
         </div>
 
-        <div class="contact-actions">
-          <a class="btn btn-primary" href="https://www.linkedin.com/in/prashant-paudel-604150353/" target="_blank" rel="noopener noreferrer">
-            <span>Message on LinkedIn</span>
-            <span aria-hidden="true">↗</span>
-            <span class="sr-only">(opens in a new tab)</span>
-          </a>
-          <a class="btn btn-glass" href="https://github.com/prashantpaudel0200" target="_blank" rel="noopener noreferrer">
-            <span>Explore GitHub</span>
-            <span aria-hidden="true">↗</span>
-            <span class="sr-only">(opens in a new tab)</span>
-          </a>
-          <button id="copy-site-btn" class="btn btn-ghost" type="button">
-            <span>Copy Portfolio URL</span>
-          </button>
+        <div class="contact-side">
+          <form class="contact-form" id="contact-form">
+            <h3>Send me a message</h3>
+            <div class="contact-form-grid">
+              <label for="contact-name">
+                Name
+                <input id="contact-name" name="name" type="text" autocomplete="name" maxlength="100" placeholder="Your name" required>
+              </label>
+              <label for="contact-email">
+                Email
+                <input id="contact-email" name="email" type="email" autocomplete="email" maxlength="254" placeholder="you@example.com" required>
+              </label>
+            </div>
+            <label for="contact-message">
+              Message
+              <textarea id="contact-message" name="message" maxlength="3000" placeholder="What would you like to talk about?" required></textarea>
+            </label>
+            <div class="contact-trap" aria-hidden="true">
+              <label for="contact-website">Leave this field blank</label>
+              <input id="contact-website" name="website" type="text" tabindex="-1" autocomplete="off">
+            </div>
+            <button class="btn btn-primary contact-form-submit" type="submit">
+              <span>Send message</span>
+              <span aria-hidden="true">↗</span>
+            </button>
+            <p class="contact-form-feedback" id="contact-feedback" role="status" aria-live="polite"></p>
+          </form>
+
+          <div class="contact-actions">
+            <a class="btn btn-glass" href="https://www.linkedin.com/in/prashant-paudel-604150353/" target="_blank" rel="noopener noreferrer">
+              <span>LinkedIn</span>
+              <span aria-hidden="true">↗</span>
+              <span class="sr-only">(opens in a new tab)</span>
+            </a>
+            <a class="btn btn-glass" href="https://github.com/prashantpaudel0200" target="_blank" rel="noopener noreferrer">
+              <span>GitHub</span>
+              <span aria-hidden="true">↗</span>
+              <span class="sr-only">(opens in a new tab)</span>
+            </a>
+            <button id="copy-site-btn" class="btn btn-ghost" type="button">
+              <span>Copy Portfolio URL</span>
+            </button>
+          </div>
+          <p class="copy-feedback" id="copy-feedback" role="status" aria-live="polite"></p>
         </div>
-        <p class="copy-feedback" id="copy-feedback" role="status" aria-live="polite"></p>
       </div>
     </section>
   </main>

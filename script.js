@@ -17,12 +17,12 @@
     let lastShoot = performance.now();
 
     function createStars() {
-      const density = Math.min(180, Math.max(70, Math.floor((width * height) / 11500)));
+      const density = Math.min(320, Math.max(100, Math.floor((width * height) / 8500)));
       stars = Array.from({ length: density }, () => ({
         x: Math.random() * width,
         y: Math.random() * height * 0.85,
         r: Math.random() * 1.55 + 0.35,
-        baseAlpha: Math.random() * 0.65 + 0.25,
+        baseAlpha: Math.random() * 0.65 + 0.35,
         twinkleSpeed: Math.random() * 0.018 + 0.006,
         phase: Math.random() * Math.PI * 2,
         driftX: (Math.random() - 0.5) * 0.06,
@@ -306,7 +306,7 @@
       if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 24) {
         chosen = sections[sections.length - 1];
       }
-      setActiveSection(chosen.id);
+      setActiveSection(chosen.id === 'intro' ? 'home' : chosen.id);
     }
 
     let spyRaf = null;
@@ -458,6 +458,43 @@
     }
   }
 
+  function initContactForm() {
+    const form = document.getElementById('contact-form');
+    const feedback = document.getElementById('contact-feedback');
+    if (!form || !feedback) return;
+
+    form.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      const submitButton = form.querySelector('button[type="submit"]');
+      const submitLabel = submitButton?.querySelector('span');
+      const originalLabel = submitLabel?.textContent || 'Send message';
+      const payload = Object.fromEntries(new FormData(form).entries());
+
+      feedback.textContent = 'Sending your message…';
+      if (submitButton) {
+        submitButton.disabled = true;
+        if (submitLabel) submitLabel.textContent = 'Sending…';
+      }
+
+      try {
+        const response = await fetch('/api/contact', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload),
+        });
+        const result = await response.json();
+        if (!response.ok) throw new Error(result.error || 'Could not send your message.');
+        feedback.textContent = result.message || 'Thanks — your message has been received.';
+        form.reset();
+      } catch (error) {
+        feedback.textContent = error.message || 'Could not send your message. Please try again.';
+      } finally {
+        if (submitButton) submitButton.disabled = false;
+        if (submitLabel) submitLabel.textContent = originalLabel;
+      }
+    });
+  }
+
   document.addEventListener('DOMContentLoaded', () => {
     initThemeToggle();
     initSoundToggle();
@@ -465,5 +502,6 @@
     initNavigation();
     initParallaxAndReveals();
     initUtilities();
+    initContactForm();
   });
 })();

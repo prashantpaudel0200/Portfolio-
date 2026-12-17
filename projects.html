@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <script>
+    try {
+      const savedTheme = localStorage.getItem('sky-theme');
+      document.documentElement.dataset.theme = savedTheme === 'light' ? 'light' : 'dark';
+      document.querySelector('meta[name="color-scheme"]').content = document.documentElement.dataset.theme;
+    } catch (_) {
+      document.documentElement.dataset.theme = 'dark';
+    }
+  </script>
+  <meta name="description" content="Projects by Prashant Paudel, a computer science student and aspiring full-stack developer.">
+  <meta name="author" content="Prashant Paudel">
+  <meta name="theme-color" content="#020304">
+  <title>Projects | Prashant Paudel</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/index.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to main content</a>
+
+  <div class="sky-world" aria-hidden="true">
+    <div class="sky-gradient"></div>
+    <div class="celestial-body">
+      <span class="celestial-halo"></span>
+      <span class="celestial-core"></span>
+    </div>
+    <canvas id="sky-canvas"></canvas>
+    <div class="landscape-layers">
+      <svg class="horizon-layer layer-far" viewBox="0 0 1440 360" preserveAspectRatio="none">
+        <path d="M0,360 L0,230 L120,175 L250,215 L390,130 L520,195 L680,105 L820,185 L970,120 L1130,200 L1290,145 L1440,205 L1440,360 Z" />
+      </svg>
+      <svg class="horizon-layer layer-mid" viewBox="0 0 1440 320" preserveAspectRatio="none">
+        <path d="M0,320 L0,220 C140,175 240,255 380,200 C510,150 610,235 760,180 C920,125 1040,225 1190,175 C1310,135 1390,180 1440,165 L1440,320 Z" />
+      </svg>
+      <svg class="horizon-layer layer-near" viewBox="0 0 1440 240" preserveAspectRatio="none">
+        <path d="M0,240 L0,165 Q180,115 360,165 T720,160 T1080,150 T1440,170 L1440,240 Z" />
+      </svg>
+    </div>
+  </div>
+
+  <header class="site-header">
+    <div class="header-shell">
+      <a class="brand-pill" href="/" aria-label="Prashant Paudel, home">
+        <span class="brand-dot" aria-hidden="true"></span>
+        <span>Prashant</span>
+      </a>
+      <nav class="glass-nav" aria-label="Primary navigation">
+        <ul class="nav-pill-list">
+          <li><a href="/">Home</a></li>
+          <li><a href="/#about">About</a></li>
+          <li><a href="/#contact">Contact</a></li>
+        </ul>
+      </nav>
+      <div class="utility-pills" role="group" aria-label="Theme controls">
+        <button id="theme-toggle" class="utility-pill" type="button" aria-pressed="false" aria-label="Switch between night and day sky" title="Toggle day or night sky">
+          <svg class="icon-moon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
+          <svg class="icon-sun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line></svg>
+          <span class="utility-label" data-theme-label>Night</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="section-block" id="projects" tabindex="-1" aria-labelledby="projects-title">
+      <div class="section-header">
+        <p class="eyebrow">Selected work</p>
+        <h1 id="projects-title">Projects</h1>
+        <p class="section-intro">A closer look at the projects I’m building and the ideas I’m learning through.</p>
+      </div>
+      <div class="projects-grid" id="projects-grid" aria-live="polite">
+        <p class="project-list-status" role="status">Loading projects…</p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <a class="brand-pill" href="/">
+        <span class="brand-dot" aria-hidden="true"></span>
+        <span>Prashant</span>
+      </a>
+      <p>Building, learning, and improving one step at a time.</p>
+      <ul class="footer-links" aria-label="Footer social links">
+        <li><a href="https://github.com/prashantpaudel0200" target="_blank" rel="noopener noreferrer">GitHub <span class="sr-only">(opens in a new tab)</span></a></li>
+        <li><a href="https://www.linkedin.com/in/prashant-paudel-604150353/" target="_blank" rel="noopener noreferrer">LinkedIn <span class="sr-only">(opens in a new tab)</span></a></li>
+      </ul>
+      <small>© <span id="current-year">2026</span> Prashant Paudel</small>
+    </div>
+  </footer>
+
+  <script src="/script.js" defer></script>
+  <script src="/projects-page.js" defer></script>
+</body>
+</html>
