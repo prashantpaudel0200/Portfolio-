@@ -164,12 +164,7 @@
       <div class="hero-watermark" data-parallax="0.18" aria-hidden="true">PRASHANT</div>
 
       <div class="hero-stage">
-        <div class="hero-badge">
-          <span class="status-pulse" aria-hidden="true"></span>
-          <span>B.Sc. CSIT Student · St. Xavier’s College, Nepal</span>
-        </div>
-
-        <div class="hero-portrait-wrap" data-parallax="-0.08">
+        <div class="hero-portrait-wrap" data-parallax="-0.08" tabindex="0" role="group" aria-label="Prashant Paudel developer avatar with core stack highlights">
           <div class="portrait-orbit" aria-hidden="true">
             <span class="orbit-tag tag-1">Node.js</span>
             <span class="orbit-tag tag-2">MongoDB</span>
@@ -177,13 +172,16 @@
             <span class="orbit-tag tag-4">Express</span>
           </div>
           <figure class="portrait-frame">
-            <img
-              src="assets/pp3.jpg"
-              alt="Portrait of Prashant Paudel"
-              width="480"
-              height="484"
-              fetchpriority="high"
-            >
+            <picture>
+              <source srcset="assets/avatar.webp" type="image/webp">
+              <img
+                src="assets/avatar.jpg"
+                alt="Illustrated night-sky developer avatar of Prashant Paudel"
+                width="768"
+                height="768"
+                fetchpriority="high"
+              >
+            </picture>
           </figure>
         </div>
 
@@ -340,7 +338,10 @@
       <div class="projects-grid">
         <article class="glass-card project-card">
           <div class="project-media">
-            <img src="assets/p1.png" alt="Stayora project preview" width="1536" height="1024" loading="lazy">
+            <picture>
+              <source srcset="assets/p1.webp" type="image/webp">
+              <img src="assets/p1.png" alt="Stayora project preview" width="960" height="640" loading="lazy">
+            </picture>
             <span class="project-badge status-progress">In progress</span>
           </div>
           <div class="project-body">
@@ -359,7 +360,10 @@
 
         <article class="glass-card project-card">
           <div class="project-media">
-            <img src="assets/p2.png" alt="Spotify Clone project preview" width="1536" height="1024" loading="lazy">
+            <picture>
+              <source srcset="assets/p2.webp" type="image/webp">
+              <img src="assets/p2.png" alt="Spotify Clone project preview" width="960" height="640" loading="lazy">
+            </picture>
             <span class="project-badge status-built">Built</span>
           </div>
           <div class="project-body">
@@ -378,7 +382,10 @@
 
         <article class="glass-card project-card">
           <div class="project-media">
-            <img src="assets/p3.png" alt="Portfolio Website preview" width="1536" height="1024" loading="lazy">
+            <picture>
+              <source srcset="assets/p3.webp" type="image/webp">
+              <img src="assets/p3.png" alt="Portfolio Website preview" width="960" height="640" loading="lazy">
+            </picture>
             <span class="project-badge status-progress">In progress</span>
           </div>
           <div class="project-body">
