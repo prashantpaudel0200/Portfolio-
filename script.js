@@ -140,6 +140,7 @@
   function initThemeToggle() {
     const toggle = document.getElementById('theme-toggle');
     const meta = document.querySelector('meta[name="color-scheme"]');
+    const themeColor = document.querySelector('meta[name="theme-color"]');
     const label = document.querySelector('[data-theme-label]');
     if (!toggle || !meta) return;
 
@@ -147,6 +148,7 @@
       const normalized = theme === 'light' ? 'light' : 'dark';
       document.documentElement.dataset.theme = normalized;
       meta.content = normalized;
+      if (themeColor) themeColor.content = normalized === 'light' ? '#8fc4e7' : '#020304';
       toggle.setAttribute('aria-pressed', String(normalized === 'light'));
       toggle.setAttribute(
         'aria-label',
@@ -437,6 +439,27 @@
     }
   }
 
+  function initHeroRoutes() {
+    const stage = document.querySelector('.hero-stage');
+    const portrait = document.querySelector('.hero-portrait-wrap');
+    if (!stage || !portrait) return;
+
+    portrait.addEventListener('pointerenter', () => {
+      stage.classList.add('routes-open');
+    });
+    stage.addEventListener('pointerleave', () => {
+      stage.classList.remove('routes-open');
+    });
+    stage.addEventListener('focusin', () => {
+      stage.classList.add('routes-open');
+    });
+    stage.addEventListener('focusout', (event) => {
+      if (!stage.contains(event.relatedTarget)) {
+        stage.classList.remove('routes-open');
+      }
+    });
+  }
+
   function initUtilities() {
     const yearEl = document.getElementById('current-year');
     if (yearEl) {
@@ -501,6 +524,7 @@
     initSkyCanvas();
     initNavigation();
     initParallaxAndReveals();
+    initHeroRoutes();
     initUtilities();
     initContactForm();
   });
