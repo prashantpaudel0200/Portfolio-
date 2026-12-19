@@ -11,6 +11,12 @@ npm run dev
 
 Open [http://localhost:3000](http://localhost:3000). `npm start` runs the server without watch mode. Set `PORT` to use a different port.
 
+## Deploy on Vercel
+
+Connect the GitHub repository to Vercel and deploy it as an Express application. Styles, scripts, and images live in `public/`, which Vercel serves directly. Express also serves this directory when running locally.
+
+The contact endpoint currently writes to a local file. Vercel's function filesystem is not persistent, so contact submissions need an external form service or database before the form can be used there.
+
 ## Routes
 
 - `GET /` — portfolio homepage

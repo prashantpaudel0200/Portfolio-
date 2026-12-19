@@ -70,23 +70,10 @@ app.post('/api/contact', async (req, res, next) => {
   }
 });
 
-app.use('/assets', express.static(path.join(rootDir, 'assets'), {
-  dotfiles: 'deny',
+// Vercel serves public/ from its CDN. Express serves it during local development.
+app.use(express.static(path.join(rootDir, 'public'), {
   index: false,
-  maxAge: '7d',
 }));
-
-const publicFiles = new Map([
-  ['/index.css', 'index.css'],
-  ['/script.js', 'script.js'],
-  ['/projects-page.js', 'projects-page.js'],
-  ['/preview.png', 'preview.png'],
-  ['/googleb7092a0a95fd59be.html', 'googleb7092a0a95fd59be.html'],
-]);
-
-for (const [route, file] of publicFiles) {
-  app.get(route, (req, res) => res.sendFile(path.join(rootDir, file)));
-}
 
 app.use((error, req, res, next) => {
   if (res.headersSent) return next(error);
